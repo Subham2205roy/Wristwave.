@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "557946008766",
+    "project_id": "wristwave-app-88b10",
+    "storage_bucket": "wristwave-app-88b10.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:557946008766:android:91ae82ab148f9a7dc39aef",
+        "android_client_info": {
+          "package_name": "com.example.wristwave.wristwave"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "557946008766-jpsppbokkeq2ul92eldrma7tgq7e9jrl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcNHZgpzadIZsV68Mkk0dFno8Ul7NtHfk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "557946008766-jpsppbokkeq2ul92eldrma7tgq7e9jrl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

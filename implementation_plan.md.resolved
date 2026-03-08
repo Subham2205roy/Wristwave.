@@ -1,0 +1,96 @@
+# WristWave — Bug Fixes + Firebase Backend Integration
+
+Fix navigation bugs and add Firebase Auth + Firestore as a proper backend for authentication and user data storage.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **You must create a Firebase project** before I can proceed:
+> 1. Go to [Firebase Console](https://console.firebase.google.com/)
+> 2. Click **"Add project"** → Name it (e.g. `wristwave-app`)
+> 3. Enable **Google Analytics** (optional) → Create project
+> 4. Once created, let me know and I'll connect it via FlutterFire CLI
+
+> [!WARNING]
+> Firebase requires **Node.js** to be installed for the FlutterFire CLI. If you don't have it, you'll need to install it from [nodejs.org](https://nodejs.org/).
+
+## Proposed Changes
+
+### Firebase Setup
+
+#### [MODIFY] [pubspec.yaml](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/pubspec.yaml)
+Add Firebase dependencies:
+- `firebase_core` — Firebase initialization
+- `firebase_auth` — Email/password + Google authentication
+- `cloud_firestore` — Store user profiles
+- `google_sign_in` — Google Sign-In support
+
+#### [MODIFY] [main.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/main.dart)
+- Initialize Firebase with `Firebase.initializeApp()`
+- Add `StreamBuilder` on `FirebaseAuth.authStateChanges()` to auto-route authenticated users
+
+#### [MODIFY] [index.html](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/web/index.html)
+- Add Firebase JS SDK scripts for web support
+
+---
+
+### Bug Fixes + New Screens
+
+#### [MODIFY] [login_screen.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/login_screen.dart)
+- **Fix Sign In button:** Replace [_navigateToDetails()](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/login_screen.dart#43-58) with Firebase Auth `signInWithEmailAndPassword()`
+- **Fix Sign Up link:** Navigate to the new `RegisterScreen`
+- **Add Google Sign-In:** Wire up the Google button with `GoogleSignIn`
+- Add form validation and error handling (show snackbars for wrong password, etc.)
+- Add loading indicator during auth
+
+#### [NEW] [register_screen.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/register_screen.dart)
+- Email + Password fields with confirm password
+- Firebase Auth `createUserWithEmailAndPassword()`
+- On success → navigate to [DetailsScreen](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/details_screen.dart#4-10) to fill profile
+- "Already have an account? Sign in" link back to login
+- Same dark theme styling as login screen
+
+#### [MODIFY] [details_screen.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/details_screen.dart)
+- On "Let's Roll" → save user details to Firestore collection `users/{uid}`
+- Store: name, nickname, location, dob, createdAt
+- Navigate to `HomeScreen` after saving
+
+#### [NEW] [home_screen.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/home_screen.dart)
+- Simple welcome screen showing user's nickname from Firestore
+- Sign Out button that calls `FirebaseAuth.instance.signOut()`
+- Placeholder for future app content
+
+#### [NEW] [auth_wrapper.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/auth_wrapper.dart)
+- `StreamBuilder` on `FirebaseAuth.authStateChanges()`
+- Logged in → `HomeScreen`, Logged out → [LoginScreen](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/login_screen.dart#5-11)
+- Checks if user has completed profile (details in Firestore)
+
+#### [MODIFY] [splash_screen.dart](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/splash_screen.dart)
+- After animation → navigate to `AuthWrapper` instead of directly to [LoginScreen](file:///c:/Users/HP/OneDrive/Desktop/wristwaveapp/lib/screens/login_screen.dart#5-11)
+
+---
+
+### Navigation Flow (After Fix)
+
+```mermaid
+graph LR
+    A[Splash] --> B[AuthWrapper]
+    B -->|Not logged in| C[Login]
+    B -->|Logged in + has profile| F[Home]
+    B -->|Logged in + no profile| E[Details]
+    C -->|Sign In success| F
+    C -->|Sign Up link| D[Register]
+    D -->|Register success| E[Details]
+    E -->|Let's Roll| F[Home]
+    F -->|Sign Out| C
+```
+
+## Verification Plan
+
+### Browser Testing (Chrome)
+1. Run `flutter run -d chrome` 
+2. **Test Sign Up flow:** Click "Sign up" → fill email/password → register → fill details → lands on Home
+3. **Test Sign In flow:** Sign out → enter credentials → Sign In → lands on Home
+4. **Test validation:** Try signing in with wrong password → should show error
+5. **Test persistence:** Close browser → re-run → should auto-login (auth state persists)
+6. **Test Firestore:** Check Firebase Console > Firestore to verify user data is stored
